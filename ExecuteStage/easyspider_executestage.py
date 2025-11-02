@@ -265,6 +265,7 @@ class BrowserThread(Thread):
                 parameters["recordASField"] = 0
                 parameters["params"] = parameters.get("params", parameters.get("paras"))  # 兼容0.5.0及以下版本的EasySpider
                 parameters["clear"] = parameters.get("clear", 0)
+                parameters["clear_self"] = parameters.get("clear_self", 0)
                 parameters["newLine"] = parameters.get("newLine", 1)
 
                 params = parameters["params"]
@@ -296,6 +297,7 @@ class BrowserThread(Thread):
                 parameters['index'] = parameters.get('index', 0)
             elif option == GraphOption.Custom.value:  # 自定义操作
                 parameters['clear'] = parameters.get('clear', 0)
+                parameters["clear_self"] = parameters.get("clear_self", 0)
                 parameters['newLine'] = parameters.get('newLine', 1)
             elif option == GraphOption.Move.value:  # 移动到元素
                 if parameters.get('useLoop'):
@@ -337,6 +339,7 @@ class BrowserThread(Thread):
                         self.print_and_log(f"循环操作<{node['title']}>可以快速提取数据")
                         self.print_and_log(f"Loop operation <{node['title']}> can extract data quickly")
                         parameters["clear"] = self.procedure[node["sequence"][0]]["parameters"].get("clear", 0)
+                        parameters["clear_self"] = self.procedure[node["sequence"][0]]["parameters"].get("clear_self", 0)
                         parameters["newLine"] = self.procedure[node["sequence"][0]]["parameters"].get("newLine", 1)
 
                         if int(node["parameters"]["loopType"]) == 1:  # 不固定元素列表
@@ -829,7 +832,13 @@ class BrowserThread(Thread):
         # if recordASField:
         # self.print_and_log("操作<" + node["title"] + ">的返回值为：" + output)
         # self.print_and_log("The return value of operation <" + node["title"] + "> is: " + output)
-        self.outputParameters[node["title"]] = output
+        #self.outputParameters[node["title"]] = output
+        if params["clear_self"]:
+            self.outputParameters[node["title"]] = output
+        else:
+            if self.outputParameters[node["title"]]:
+                self.outputParameters[node["title"]] += "\n"
+            self.outputParameters[node["title"]] += output
         if recordASField and params["newLine"]:
             line = new_line(self.outputParameters,
                             self.maxViewLength, self.outputParametersRecord)
@@ -1188,7 +1197,13 @@ class BrowserThread(Thread):
                             content = param["default"]
                     except:
                         content = param["default"]
-                    self.outputParameters[param["name"]] = content
+                    #self.outputParameters[param["name"]] = content
+                    if node["parameters"]["clear_self"]:
+                        self.outputParameters[param["name"]] = content
+                    else:
+                        if self.outputParameters[param["name"]]:
+                            self.outputParameters[param["name"]] += '\n'
+                        self.outputParameters[param["name"]] += content
                 if node["parameters"]["newLine"]:
                     line = new_line(self.outputParameters,
                             self.maxViewLength, self.outputParametersRecord)
@@ -2078,7 +2093,13 @@ class BrowserThread(Thread):
                                 p["name"], relativeXPath))
                         self.dataNotFoundKeys[p["name"]] = True
                 try:
-                    self.outputParameters[p["name"]] = content
+                    #self.outputParameters[p["name"]] = content
+                    if param["clear_self"]:
+                        self.outputParameters[p["name"]] = content
+                    else:
+                        if self.outputParameters[p["name"]]:
+                            self.outputParameters[p["name"]] += '\n'
+                        self.outputParameters[p["name"]] += content
                 except:
                     self.outputParameters[p["name"]] = p["default"]
         # 对于不能优化的操作，使用selenium执行
@@ -2118,7 +2139,13 @@ class BrowserThread(Thread):
                             content = p["default"]
                         except Exception as e:
                             content = ""
-                        self.outputParameters[p["name"]] = content
+                        #self.outputParameters[p["name"]] = content
+                        if param["clear_self"]:
+                            self.outputParameters[p["name"]] = content
+                        else:
+                            if self.outputParameters[p["name"]]:
+                                self.outputParameters[p["name"]] += "\n"
+                            self.outputParameters[p["name"]] += content
                         try:
                             if not self.dataNotFoundKeys[p["name"]]:
                                 self.print_and_log(
@@ -2180,7 +2207,13 @@ class BrowserThread(Thread):
                         self.recordLog(
                             'StaleElementReferenceException: ' + relativeXPath)
                         continue  # 再出现类似问题直接跳过
-                self.outputParameters[p["name"]] = content
+                #self.outputParameters[p["name"]] = content
+                if param["clear_self"]:
+                    self.outputParameters[p["name"]] = content
+                else:
+                    if self.outputParameters[p["name"]]:
+                        self.outputParameters[p["name"]] += '\n'
+                    self.outputParameters[p["name"]] += content
                 self.execute_code(
                     2, p["afterJS"], p["afterJSWaitTime"], element, iframe=p["iframe"])  # 执行后置JS
         if param["recordASField"] > 0 and param["newLine"]:

@@ -297,6 +297,7 @@ function addParameters(t) {
         t["parameters"]["downloadWaitTime"] = 3600; //下载等待时间
     } else if (t.option == 3) { //提取数据
         t["parameters"]["clear"] = 0; //清空其他字段数据
+        t["parameters"]["clear_self"] = 1;
         t["parameters"]["newLine"] = 1; //生成新行
         t["parameters"]["params"] = []; //默认参数列表
     } else if (t.option == 4) { //输入文字
@@ -309,6 +310,7 @@ function addParameters(t) {
     } else if (t.option == 5) { //自定义操作
         t["title"] = LANG("执行JavaScript", "Run JavaScript");
         t["parameters"]["clear"] = 0; //清空其他字段数据
+        t["parameters"]["clear_self"] = 1;
         t["parameters"]["newLine"] = 1; //生成新行
         t["parameters"]["codeMode"] = 0; //代码模式，0代表JS, 2代表系统级别
         t["parameters"]["code"] = "";
